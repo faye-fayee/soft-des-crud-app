@@ -1,20 +1,110 @@
-<div style="padding: 20px; font-family: sans-serif;">
-  <h2>User Management System</h2>
+<div style="min-height: 100vh; background-color: #f1f5f9; padding: 40px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
   
-  <input [(ngModel)]="usernameInput" (keyup.enter)="selectedId ? save() : addUser()" placeholder="Enter Name">
-  <button type="button" (click)="selectedId ? save() : addUser()">
-    {{ selectedId ? 'Update User' : 'Add User' }}
-  </button>
-  <button type="button" *ngIf="selectedId" (click)="reset()">Cancel</button>
+  <div style="max-width: 1000px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #e2e8f0;">
+    
+    <!-- Header Banner -->
+    <div style="width: 100%; height: 200px; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+      <img src="./design.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Banner" />
+    </div>
 
-  <hr>
-
-  <ul>
-    <li *ngFor="let user of users" [style.opacity]="user.status === 'disabled' ? '0.5' : '1'" style="margin-bottom: 10px;">
-      <strong>{{ user.name }}</strong> — <em>{{ user.status }}</em>
+    <!-- Registration Input Bar -->
+    <div style="padding: 30px 40px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 15px; position: relative; z-index: 2;">
+      <div style="flex: 1;">
+        <input [(ngModel)]="usernameInput" 
+               (keyup.enter)="selectedId ? save() : addUser()"
+               placeholder="Enter full name for registration..." 
+               style="width: 100%; padding: 14px 20px; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; transition: 0.3s; font-size: 16px;"
+               onfocus="this.style.borderColor='#1e3a8a'" 
+               onblur="this.style.borderColor='#cbd5e1'"/>
+      </div>
       
-      <button type="button" (click)="edit(user)" [disabled]="user.status === 'disabled'" style="margin-left: 10px;">Edit</button>
-      <button type="button" (click)="disableUser(user.id)" [disabled]="user.status === 'disabled'">Disable</button>
-    </li>
-  </ul>
+      <!-- Dynamic Action Button -->
+      <button (click)="selectedId ? save() : addUser()" 
+              style="height: 50px; background: #1e3a8a; color: white; border: none; padding: 0 35px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s;"
+              onmouseover="this.style.background='#1e40af'"
+              onmouseout="this.style.background='#1e3a8a'">
+        {{ selectedId ? 'Update Record' : '+ Add User' }}
+      </button>
+
+      <!-- Cancel Edit Button -->
+      @if (selectedId) {
+        <button (click)="reset()" 
+                style="height: 50px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; padding: 0 20px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+          Cancel
+        </button>
+      }
+    </div>
+
+    <!-- Database Table Section -->
+    <div style="position: relative; min-height: 400px;">
+      
+      <!-- Watermark Background -->
+      <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+                  background-image: url('./background.png'); 
+                  background-size: contain; 
+                  background-repeat: no-repeat;
+                  background-position: center; 
+                  opacity: 0.05; 
+                  pointer-events: none; 
+                  z-index: 0;">
+      </div>
+
+      <div style="position: relative; z-index: 1;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; background: transparent;">
+          <thead>
+            <tr style="background: rgba(248, 250, 252, 0.9); color: #1e3a8a; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px;">
+              <th style="padding: 20px 40px; font-weight: 800; border-bottom: 2px solid #e2e8f0;">ID</th>
+              <th style="padding: 20px 40px; font-weight: 800; border-bottom: 2px solid #e2e8f0;">Full Name</th>
+              <th style="padding: 20px 40px; font-weight: 800; border-bottom: 2px solid #e2e8f0; text-align: center;">Status</th>
+              <th style="padding: 20px 40px; font-weight: 800; border-bottom: 2px solid #e2e8f0; text-align: right;">Management</th>
+            </tr>
+          </thead>
+          <tbody style="color: #1e293b; font-size: 15px;">
+            @for (user of users(); track user.id) {
+              <tr [style.opacity]="user.status === 'disabled' ? '0.5' : '1'"
+                  style="border-bottom: 1px solid rgba(226, 232, 240, 0.5); transition: 0.2s;" 
+                  onmouseover="this.style.background='rgba(239, 246, 255, 0.4)'" 
+                  onmouseout="this.style.background='transparent'">
+                
+                <td style="padding: 20px 40px; color: #94a3b8; font-weight: 700;">#{{ user.id }}</td>
+                <td style="padding: 20px 40px; font-weight: 600;">{{ user.name }}</td>
+                
+                <td style="padding: 20px 40px; text-align: center;">
+                  <span [style.background]="user.status === 'disabled' ? '#f1f5f9' : '#eff6ff'" 
+                        [style.color]="user.status === 'disabled' ? '#94a3b8' : '#1e3a8a'"
+                        [style.border-color]="user.status === 'disabled' ? '#e2e8f0' : '#dbeafe'"
+                        style="padding: 6px 16px; border-radius: 99px; font-size: 11px; font-weight: 800; border-width: 1px; border-style: solid; text-transform: uppercase;">
+                    {{ user.status }}
+                  </span>
+                </td>
+
+                <td style="padding: 20px 40px; text-align: right;">
+                  <button (click)="edit(user)" 
+                          [disabled]="user.status === 'disabled'"
+                          style="background: white; color: #1e3a8a; border: 1.5px solid #1e3a8a; padding: 8px 18px; border-radius: 6px; cursor: pointer; margin-right: 10px; transition: 0.2s;"
+                          onmouseover="this.style.background='#1e3a8a'; this.style.color='white'"
+                          onmouseout="this.style.background='white'; this.style.color='#1e3a8a'">
+                    Edit
+                  </button>
+                  <button (click)="disableUser(user.id)" 
+                          [disabled]="user.status === 'disabled'"
+                          style="background: white; color: #dc2626; border: 1.5px solid #dc2626; padding: 8px 18px; border-radius: 6px; cursor: pointer; transition: 0.2s;"
+                          onmouseover="this.style.background='#dc2626'; this.style.color='white'"
+                          onmouseout="this.style.background='white'; this.style.color='#dc2626'">
+                    Disable
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" style="padding: 100px; text-align: center; color: #94a3b8; font-style: italic;">
+                  No user records found in the database.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>

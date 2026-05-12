@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
@@ -12,10 +12,12 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 })
 export class Users implements OnInit {
   usernameInput: string = '';
-  users: any[] = [];
   selectedId: number | null = null;
+  
+  // Use a Signal for the users list to ensure instant UI updates
+  users = signal<any[]>([]);
 
-  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
+  constructor(private http: HttpClient) {}
 
   ngOnInit() {
     this.getUsers();
@@ -23,8 +25,8 @@ export class Users implements OnInit {
 
   getUsers() {
     this.http.get<any[]>('http://localhost:3000/users').subscribe((data) => {
-      this.users = data;
-      this.cdr.detectChanges(); // Fixes the 1-click delay
+      // .set() notifies the template immediately
+      this.users.set(data);
     });
   }
 
@@ -51,15 +53,15 @@ export class Users implements OnInit {
       });
   }
 
-  // UPDATED: "Disable" instead of "Remove"
   disableUser(id: number) {
     this.http.put(`http://localhost:3000/disable-user/${id}`, {})
-      .subscribe(() => this.getUsers());
+      .subscribe(() => {
+        this.getUsers();
+      });
   }
 
   reset() {
     this.selectedId = null;
     this.usernameInput = '';
-    this.cdr.detectChanges();
   }
 }
