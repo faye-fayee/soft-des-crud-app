@@ -1,0 +1,20 @@
+<div style="padding: 20px; font-family: sans-serif;">
+  <h2>User Management System</h2>
+  
+  <input [(ngModel)]="usernameInput" (keyup.enter)="selectedId ? save() : addUser()" placeholder="Enter Name">
+  <button type="button" (click)="selectedId ? save() : addUser()">
+    {{ selectedId ? 'Update User' : 'Add User' }}
+  </button>
+  <button type="button" *ngIf="selectedId" (click)="reset()">Cancel</button>
+
+  <hr>
+
+  <ul>
+    <li *ngFor="let user of users" [style.opacity]="user.status === 'disabled' ? '0.5' : '1'" style="margin-bottom: 10px;">
+      <strong>{{ user.name }}</strong> — <em>{{ user.status }}</em>
+      
+      <button type="button" (click)="edit(user)" [disabled]="user.status === 'disabled'" style="margin-left: 10px;">Edit</button>
+      <button type="button" (click)="disableUser(user.id)" [disabled]="user.status === 'disabled'">Disable</button>
+    </li>
+  </ul>
+</div>
